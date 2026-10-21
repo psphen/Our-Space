@@ -1,6 +1,14 @@
-import { useState, useEffect } from 'react';
-import { getRoom, createRoomInDb, updateRoomInDb } from './storage';
-import type { RoomData, Role, View, Song, DateItem } from './types';
+import { useState, useEffect, useRef } from 'react';
+import type { ChangeEvent } from 'react';
+import {
+  getRoom,
+  createRoomInDb,
+  updateRoomInDb,
+  uploadPhoto,
+  deletePhotoFromStorage,
+  getPhotoPublicUrl,
+} from './storage';
+import type { RoomData, Role, View, Song, DateItem, Photo } from './types';
 import './App.css';
 
 const EMPTY_DATA: RoomData = {
@@ -9,7 +17,19 @@ const EMPTY_DATA: RoomData = {
   songsForHer: [],
   songsForHim: [],
   dates: [],
+  photos: [],
 };
+
+function normalizeData(raw: RoomData): RoomData {
+  return {
+    ...EMPTY_DATA,
+    ...raw,
+    songsForHer: raw.songsForHer ?? [],
+    songsForHim: raw.songsForHim ?? [],
+    dates: raw.dates ?? [],
+    photos: raw.photos ?? [],
+  };
+}
 
 function genCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -53,6 +73,11 @@ export default function App() {
   const [tempMet, setTempMet] = useState('');
   const [tempAnniv, setTempAnniv] = useState('');
 
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Init: check localStorage for existing session
   useEffect(() => {
     async function init() {
@@ -64,13 +89,13 @@ export default function App() {
         if (room && room.linked) {
           setRoomCode(savedCode);
           setMyRole(savedRole);
-          setData(room.data);
+          setData(normalizeData(room.data));
           setLinked(true);
           setView('home');
         } else if (room) {
           setRoomCode(savedCode);
           setMyRole(savedRole);
-          setData(room.data);
+          setData(normalizeData(room.data));
           setView('waiting');
         }
       }
@@ -85,7 +110,7 @@ export default function App() {
     const interval = setInterval(async () => {
       const room = await getRoom(roomCode);
       if (room) {
-        setData(room.data);
+        setData(normalizeData(room.data));
         if (room.linked && !linked) {
           setLinked(true);
           setView('home');
@@ -118,7 +143,7 @@ export default function App() {
     localStorage.setItem('role', 'b');
     setRoomCode(inputCode);
     setMyRole('b');
-    setData(room.data);
+    setData(normalizeData(room.data));
     setLinked(true);
     setView('home');
   }
@@ -175,6 +200,68 @@ export default function App() {
       dates: d.dates.filter((dt: DateItem) => dt.id !== id),
     }));
   }
+
+  async function handlePhotoUpload(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (!files.length || !roomCode || !myRole) return;
+
+    setUploading(true);
+    setUploadError('');
+
+    const uploaded: Photo[] = [];
+    let hadError = false;
+
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) {
+        hadError = true;
+        continue;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setUploadError('Cada foto debe pesar menos de 10 MB.');
+        continue;
+      }
+      const photo = await uploadPhoto(file, roomCode, myRole);
+      if (photo) {
+        uploaded.push(photo);
+      } else {
+        hadError = true;
+      }
+    }
+
+    if (uploaded.length > 0) {
+      await updateData((d) => ({
+        ...d,
+        photos: [...uploaded, ...d.photos],
+      }));
+    }
+    if (hadError) {
+      setUploadError('Algunas fotos no se pudieron subir. Revisá tu conexión.');
+    }
+    setUploading(false);
+  }
+
+  async function handleDeletePhoto(photo: Photo) {
+    await deletePhotoFromStorage(photo.path);
+    await updateData((d) => ({
+      ...d,
+      photos: d.photos.filter((p) => p.id !== photo.id),
+    }));
+    setSelectedPhoto(null);
+  }
+
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setSelectedPhoto(null);
+    }
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [selectedPhoto]);
 
   // ---- Loading ----
   if (loading) {
@@ -244,6 +331,7 @@ export default function App() {
   const upcomingDates = [...data.dates].sort(
     (a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime(),
   );
+  const sortedPhotos = [...data.photos].sort((a, b) => b.id - a.id);
 
   return (
     <div className="app-bg">
@@ -391,8 +479,110 @@ export default function App() {
           )}
         </div>
 
+        {/* Photos */}
+        <div className="section-card">
+          <div className="photos-header">
+            <p className="section-title pink">📸 Nuestros recuerdos</p>
+            {sortedPhotos.length > 0 && (
+              <span className="photo-count">{sortedPhotos.length}</span>
+            )}
+          </div>
+          <p className="field-label">Subí fotos de ustedes para que las vean los dos</p>
+
+          <div className="photo-grid">
+            <button
+              type="button"
+              className="photo-tile photo-add-tile"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              aria-label="Subir fotos"
+            >
+              {uploading ? (
+                <span className="photo-spinner" />
+              ) : (
+                <>
+                  <span className="photo-add-icon">+</span>
+                  <span className="photo-add-label">Subir foto</span>
+                </>
+              )}
+            </button>
+
+            {sortedPhotos.map((photo) => (
+              <button
+                key={photo.id}
+                type="button"
+                className="photo-tile"
+                onClick={() => setSelectedPhoto(photo)}
+                aria-label="Ver foto"
+              >
+                <img
+                  src={getPhotoPublicUrl(photo.path)}
+                  alt="Recuerdo de la pareja"
+                  loading="lazy"
+                  className="photo-img"
+                />
+              </button>
+            ))}
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={handlePhotoUpload}
+          />
+
+          {uploadError && <p className="photo-error">{uploadError}</p>}
+
+          {sortedPhotos.length === 0 && !uploading && (
+            <p className="empty-hint">Todavía no hay fotos. Subí la primera 💗</p>
+          )}
+        </div>
+
         <p className="room-code-footer">Código de vinculación: {roomCode}</p>
       </div>
+
+      {selectedPhoto && (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <button
+            type="button"
+            className="lightbox-close"
+            onClick={() => setSelectedPhoto(null)}
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+          <img
+            src={getPhotoPublicUrl(selectedPhoto.path)}
+            alt="Recuerdo de la pareja"
+            className="lightbox-img"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <div className="lightbox-footer" onClick={(e) => e.stopPropagation()}>
+            <p className="lightbox-caption">
+              {selectedPhoto.uploadedBy === myRole
+                ? 'Subida por vos 💗'
+                : 'Subida por tu pareja 💗'}
+            </p>
+            {selectedPhoto.uploadedBy === myRole && (
+              <button
+                type="button"
+                className="lightbox-delete"
+                onClick={() => handleDeletePhoto(selectedPhoto)}
+              >
+                Eliminar
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

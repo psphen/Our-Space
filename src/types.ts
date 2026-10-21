@@ -9,12 +9,19 @@ export interface DateItem {
   datetime: string;
 }
 
+export interface Photo {
+  id: number;
+  path: string;
+  uploadedBy: Role;
+}
+
 export interface RoomData {
   metDate: string;
   anniversaryDate: string;
   songsForHer: Song[];
   songsForHim: Song[];
   dates: DateItem[];
+  photos: Photo[];
 }
 
 export interface RoomRow {
