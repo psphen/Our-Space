@@ -107,19 +107,29 @@
 ## Fase 1 · Seguridad
 
 ### T-05 — Ocultar de Google y headers de seguridad
-- **Estado:** pendiente
+- **Estado:** lista
 - **Fase:** 1
 - **Depende de:** —
 - **Objetivo:** Que la página no aparezca en buscadores y que el navegador aplique protecciones básicas.
 - **Alcance:** `vercel.json`, `public/robots.txt`, `index.html`
 - **Fuera de alcance:** meta de WhatsApp (va en T-21).
 - **Criterios de aceptación:**
-  - [ ] CA1 `index.html` tiene `<meta name="robots" content="noindex, nofollow">` y `public/robots.txt` tiene `Disallow: /`.
-  - [ ] CA2 `vercel.json` envía `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y una `Permissions-Policy` que niega cámara, micrófono y geolocalización.
-  - [ ] CA3 La CSP permite solo `'self'` más el dominio Supabase del proyecto (https y wss) en `connect-src` e `img-src`, e incluye `frame-ancestors 'none'`.
-  - [ ] CA4 Con `vite preview`, la app carga sin errores de CSP en la consola.
+  - [x] CA1 `index.html` tiene `<meta name="robots" content="noindex, nofollow">` y `public/robots.txt` tiene `Disallow: /`.
+  - [x] CA2 `vercel.json` envía `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y una `Permissions-Policy` que niega cámara, micrófono y geolocalización.
+  - [x] CA3 La CSP permite solo `'self'` más el dominio Supabase del proyecto (https y wss) en `connect-src` e `img-src`, e incluye `frame-ancestors 'none'`.
+  - [x] CA4 Con `vite preview`, la app carga sin errores de CSP en la consola.
 - **Verificación QA:** validar el JSON de `vercel.json`; revisar la consola en `vite preview` (que no aparezca "Refused to…"); revisar `robots.txt` servido.
 - **Notas:** La CSP de `vercel.json` solo se puede verificar del todo en un deploy de preview de Vercel: el usuario confirma con `curl -I` en ese deploy.
+  - QA: PASS en la ronda 1 (18/12).
+    - La CSP se probó con un servidor local que aplica los headers de `vercel.json`. La app cargó sin errores, y la CSP bloqueó un `fetch` externo, un script inline y un estilo inline.
+    - La CSP no va en una etiqueta `meta`, porque rompería `npm run dev`.
+    - También se agregó `X-Frame-Options: DENY`.
+    - El test `src/test/securityHeaders.test.ts` tiene escrito el ID del proyecto de Supabase de producción. Hay que actualizarlo si cambia el proyecto.
+  - Pendiente del usuario en el preview de Vercel:
+    - Correr `curl -I` y confirmar que llegan los 6 headers.
+    - Revisar que la consola no muestre "Refused to…".
+    - Confirmar que las fotos cargan.
+    - Si un preview usa otro proyecto de Supabase, la CSP lo va a bloquear.
 
 ### T-06 — Códigos de sala seguros y sin repetidos
 - **Estado:** pendiente
