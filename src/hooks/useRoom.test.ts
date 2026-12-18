@@ -3,11 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRoomInDb, getRoom, updateRoomInDb } from '../storage';
 import type { RoomData, RoomRow } from '../types';
 import { EMPTY_DATA } from '../lib/room';
-import { useRoom } from './useRoom';
+import { generateRoomCode } from '../lib/code';
+import { CREATE_ROOM_ERROR, MAX_CREATE_RETRIES, useRoom } from './useRoom';
+
+vi.mock('../lib/code', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/code')>()),
+  generateRoomCode: vi.fn(),
+}));
 
 vi.mock('../storage', () => ({
   getRoom: vi.fn(async () => null),
-  createRoomInDb: vi.fn(async () => undefined),
+  createRoomInDb: vi.fn(async () => ({ ok: true })),
   updateRoomInDb: vi.fn(async () => undefined),
   uploadPhoto: vi.fn(async () => null),
   deletePhotoFromStorage: vi.fn(async () => undefined),
@@ -17,6 +23,10 @@ vi.mock('../storage', () => ({
 const mockedGetRoom = vi.mocked(getRoom);
 const mockedCreateRoom = vi.mocked(createRoomInDb);
 const mockedUpdateRoom = vi.mocked(updateRoomInDb);
+const mockedGenCode = vi.mocked(generateRoomCode);
+
+const DUPLICATE = { ok: false, duplicate: true } as const;
+const FAILURE = { ok: false, duplicate: false } as const;
 
 const SAMPLE: RoomData = {
   ...EMPTY_DATA,
@@ -41,6 +51,9 @@ describe('useRoom', () => {
     localStorage.clear();
     vi.clearAllMocks();
     mockedGetRoom.mockResolvedValue(null);
+    mockedCreateRoom.mockResolvedValue({ ok: true });
+    let n = 0;
+    mockedGenCode.mockImplementation(() => `WXYZ${2222 + n++}`);
   });
 
   afterEach(() => {
@@ -94,7 +107,32 @@ describe('useRoom', () => {
   });
 
   it('createRoom stores the room as role a and moves to waiting', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useRoom());
+    await flush();
+    expect(result.current.creating).toBe(false);
+    expect(result.current.createError).toBeNull();
+
+    await act(async () => {
+      await result.current.createRoom();
+    });
+
+    expect(mockedGenCode).toHaveBeenCalledTimes(1);
+    expect(mockedCreateRoom).toHaveBeenCalledTimes(1);
+    expect(mockedCreateRoom).toHaveBeenCalledWith('WXYZ2222', EMPTY_DATA);
+    expect(localStorage.getItem('roomCode')).toBe('WXYZ2222');
+    expect(localStorage.getItem('role')).toBe('a');
+    expect(result.current.roomCode).toBe('WXYZ2222');
+    expect(result.current.myRole).toBe('a');
+    expect(result.current.view).toBe('waiting');
+    expect(result.current.creating).toBe(false);
+    expect(result.current.createError).toBeNull();
+  });
+
+  it('createRoom retries with a fresh code on duplicates and then moves to waiting', async () => {
+    mockedCreateRoom
+      .mockResolvedValueOnce(DUPLICATE)
+      .mockResolvedValueOnce(DUPLICATE)
+      .mockResolvedValueOnce({ ok: true });
     const { result } = renderHook(() => useRoom());
     await flush();
 
@@ -102,12 +140,135 @@ describe('useRoom', () => {
       await result.current.createRoom();
     });
 
-    expect(mockedCreateRoom).toHaveBeenCalledWith('100000', EMPTY_DATA);
-    expect(localStorage.getItem('roomCode')).toBe('100000');
+    expect(mockedCreateRoom.mock.calls.map(([code]) => code)).toEqual([
+      'WXYZ2222',
+      'WXYZ2223',
+      'WXYZ2224',
+    ]);
+    expect(localStorage.getItem('roomCode')).toBe('WXYZ2224');
     expect(localStorage.getItem('role')).toBe('a');
-    expect(result.current.roomCode).toBe('100000');
-    expect(result.current.myRole).toBe('a');
+    expect(result.current.roomCode).toBe('WXYZ2224');
     expect(result.current.view).toBe('waiting');
+    expect(result.current.createError).toBeNull();
+  });
+
+  it('createRoom gives up after 1 attempt + 3 retries of duplicates and stays on link', async () => {
+    expect(MAX_CREATE_RETRIES).toBe(3);
+    mockedCreateRoom.mockResolvedValue(DUPLICATE);
+    const { result } = renderHook(() => useRoom());
+    await flush();
+
+    await act(async () => {
+      await result.current.createRoom();
+    });
+
+    expect(mockedCreateRoom).toHaveBeenCalledTimes(4);
+    expect(new Set(mockedCreateRoom.mock.calls.map(([code]) => code)).size).toBe(4);
+    expect(result.current.createError).toBe(CREATE_ROOM_ERROR);
+    expect(result.current.view).toBe('link');
+    expect(result.current.roomCode).toBeNull();
+    expect(result.current.myRole).toBeNull();
+    expect(result.current.creating).toBe(false);
+    expect(localStorage.getItem('roomCode')).toBeNull();
+    expect(localStorage.getItem('role')).toBeNull();
+  });
+
+  it('createRoom does not retry a non-duplicate error and stays on link', async () => {
+    mockedCreateRoom.mockResolvedValue(FAILURE);
+    const { result } = renderHook(() => useRoom());
+    await flush();
+
+    await act(async () => {
+      await result.current.createRoom();
+    });
+
+    expect(mockedCreateRoom).toHaveBeenCalledTimes(1);
+    expect(result.current.createError).toBe(CREATE_ROOM_ERROR);
+    expect(result.current.view).toBe('link');
+    expect(result.current.roomCode).toBeNull();
+    expect(localStorage.getItem('roomCode')).toBeNull();
+    expect(localStorage.getItem('role')).toBeNull();
+  });
+
+  it('createRoom clears a previous error when it succeeds on a later try', async () => {
+    mockedCreateRoom.mockResolvedValueOnce(FAILURE);
+    const { result } = renderHook(() => useRoom());
+    await flush();
+
+    await act(async () => {
+      await result.current.createRoom();
+    });
+    expect(result.current.createError).toBe(CREATE_ROOM_ERROR);
+
+    await act(async () => {
+      await result.current.createRoom();
+    });
+    expect(result.current.createError).toBeNull();
+    expect(result.current.view).toBe('waiting');
+  });
+
+  it('createRoom exposes creating while the insert is pending', async () => {
+    let resolveInsert: (v: { ok: true }) => void = () => {};
+    mockedCreateRoom.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveInsert = resolve;
+      }),
+    );
+    const { result } = renderHook(() => useRoom());
+    await flush();
+
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = result.current.createRoom();
+    });
+    expect(result.current.creating).toBe(true);
+
+    await act(async () => {
+      resolveInsert({ ok: true });
+      await pending;
+    });
+    expect(result.current.creating).toBe(false);
+    expect(result.current.view).toBe('waiting');
+  });
+
+  it('joinRoom accepts a new 8-character code', async () => {
+    const { result } = renderHook(() => useRoom());
+    await flush();
+    mockedGetRoom.mockResolvedValue(row(SAMPLE, false, 'ABCD2345'));
+
+    await act(async () => {
+      await result.current.joinRoom('ABCD2345');
+    });
+
+    expect(mockedGetRoom).toHaveBeenCalledWith('ABCD2345');
+    expect(mockedUpdateRoom).toHaveBeenCalledWith('ABCD2345', SAMPLE, true);
+    expect(localStorage.getItem('roomCode')).toBe('ABCD2345');
+    expect(result.current.view).toBe('home');
+  });
+
+  it('joinRoom normalizes lowercase input before looking it up', async () => {
+    const { result } = renderHook(() => useRoom());
+    await flush();
+    mockedGetRoom.mockResolvedValue(row(SAMPLE, false, 'ABCD2345'));
+
+    await act(async () => {
+      await result.current.joinRoom(' abcd 2345 ');
+    });
+
+    expect(mockedGetRoom).toHaveBeenCalledWith('ABCD2345');
+    expect(result.current.roomCode).toBe('ABCD2345');
+  });
+
+  it('joinRoom ignores codes that are neither 6 digits nor 8 valid characters', async () => {
+    const { result } = renderHook(() => useRoom());
+    await flush();
+
+    await act(async () => {
+      await result.current.joinRoom('ABCD234O');
+    });
+
+    expect(mockedGetRoom).not.toHaveBeenCalled();
+    expect(result.current.view).toBe('link');
   });
 
   it('joinRoom ignores codes that are not 6 digits long', async () => {

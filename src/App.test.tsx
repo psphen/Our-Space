@@ -7,7 +7,7 @@ import { getRoom } from './storage';
 // and no network request can happen.
 vi.mock('./storage', () => ({
   getRoom: vi.fn(async () => null),
-  createRoomInDb: vi.fn(async () => undefined),
+  createRoomInDb: vi.fn(async () => ({ ok: true })),
   updateRoomInDb: vi.fn(async () => undefined),
   uploadPhoto: vi.fn(async () => null),
   deletePhotoFromStorage: vi.fn(async () => undefined),

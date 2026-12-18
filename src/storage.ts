@@ -19,14 +19,26 @@ export async function getRoom(code: string): Promise<RoomRow | null> {
   return data;
 }
 
+/** Postgres unique_violation, returned by PostgREST when the code already exists. */
+const UNIQUE_VIOLATION = '23505';
+
+export type CreateRoomResult = { ok: true } | { ok: false; duplicate: boolean };
+
 export async function createRoomInDb(
   code: string,
   initialData: RoomData,
-): Promise<void> {
-  const { error } = await supabase
-    .from('rooms')
-    .insert({ code, data: initialData, linked: false });
-  if (error) console.error('Error creando sala:', error);
+): Promise<CreateRoomResult> {
+  try {
+    const { error } = await supabase
+      .from('rooms')
+      .insert({ code, data: initialData, linked: false });
+    if (!error) return { ok: true };
+    console.error('Error creando sala:', error);
+    return { ok: false, duplicate: error.code === UNIQUE_VIOLATION };
+  } catch (error) {
+    console.error('Error creando sala:', error);
+    return { ok: false, duplicate: false };
+  }
 }
 
 export async function updateRoomInDb(

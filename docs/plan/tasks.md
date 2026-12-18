@@ -132,7 +132,7 @@
     - Si un preview usa otro proyecto de Supabase, la CSP lo va a bloquear.
 
 ### T-06 — Códigos de sala seguros y sin repetidos
-- **Estado:** pendiente
+- **Estado:** en QA
 - **Fase:** 1
 - **Depende de:** T-02
 - **Objetivo:** Que no se pueda adivinar un código y que dos parejas nunca compartan uno.
@@ -144,7 +144,9 @@
   - [ ] CA3 El input de unirse acepta el formato nuevo (mayúsculas automáticas, sin espacios) y sigue aceptando códigos viejos de 6 dígitos.
   - [ ] CA4 Tests de la generación (formato y alfabeto) y del reintento con Supabase mockeado.
 - **Verificación QA:** `npm test`; en el proyecto de pruebas, crear una sala y unirse desde otra ventana en 375px.
-- **Notas:** —
+- **Notas:**
+  - Ronda 1 (FAIL): al pegar un código con espacios, el `maxLength` nativo lo cortaba, y el `.code-display` se partía en dos líneas a 360px. Las dos cosas se corrigieron.
+  - Ronda 2: CA1 a CA4 pasan y no hay defectos de código. La prueba de punta a punta (crear sala y unirse) quedó **pendiente**, porque `.env.development.local` apunta a producción. Falta que el usuario corrija la URL para hacer esa prueba.
 
 ### T-07 — Sesión anónima + reglas RLS: la sala es solo de sus 2 miembros
 - **Estado:** pendiente

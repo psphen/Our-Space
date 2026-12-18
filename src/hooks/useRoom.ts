@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { createRoomInDb, getRoom, updateRoomInDb } from '../storage';
 import type { Role, RoomData, View } from '../types';
 import { EMPTY_DATA, normalizeData } from '../lib/room';
+import { generateRoomCode, isValidJoinCode, normalizeCodeInput } from '../lib/code';
 
 export type UpdateData = (updater: (d: RoomData) => RoomData) => Promise<void>;
 
-function genCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
+/** Retries after the first insert when the code is already taken (4 attempts total). */
+export const MAX_CREATE_RETRIES = 3;
+export const CREATE_ROOM_ERROR =
+  'No pudimos crear la sala. Revisa tu conexión e inténtalo de nuevo.';
 
 /**
  * Owns the room session: restore from localStorage, create/join a room,
@@ -20,6 +22,8 @@ export function useRoom() {
   const [myRole, setMyRole] = useState<Role | null>(null);
   const [view, setView] = useState<View>('link');
   const [data, setData] = useState<RoomData>(EMPTY_DATA);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // Init: check localStorage for existing session
   useEffect(() => {
@@ -64,18 +68,34 @@ export function useRoom() {
   }, [roomCode, linked]);
 
   async function createRoom() {
-    const code = genCode();
-    await createRoomInDb(code, EMPTY_DATA);
-    localStorage.setItem('roomCode', code);
-    localStorage.setItem('role', 'a');
-    setRoomCode(code);
-    setMyRole('a');
-    setData(EMPTY_DATA);
-    setView('waiting');
+    if (creating) return;
+    setCreating(true);
+    setCreateError(null);
+    try {
+      for (let attempt = 0; attempt <= MAX_CREATE_RETRIES; attempt++) {
+        const code = generateRoomCode();
+        const result = await createRoomInDb(code, EMPTY_DATA);
+        if (result.ok) {
+          localStorage.setItem('roomCode', code);
+          localStorage.setItem('role', 'a');
+          setRoomCode(code);
+          setMyRole('a');
+          setData(EMPTY_DATA);
+          setView('waiting');
+          return;
+        }
+        // Only a taken code is worth retrying; any other error is final.
+        if (!result.duplicate) break;
+      }
+      setCreateError(CREATE_ROOM_ERROR);
+    } finally {
+      setCreating(false);
+    }
   }
 
-  async function joinRoom(inputCode: string) {
-    if (inputCode.length !== 6) return;
+  async function joinRoom(rawCode: string) {
+    const inputCode = normalizeCodeInput(rawCode);
+    if (!isValidJoinCode(inputCode)) return;
     const room = await getRoom(inputCode);
     if (!room) {
       alert('Código no encontrado. Verifica que esté bien escrito.');
@@ -97,5 +117,17 @@ export function useRoom() {
     await updateRoomInDb(roomCode!, newData);
   };
 
-  return { loading, linked, roomCode, myRole, view, data, createRoom, joinRoom, updateData };
+  return {
+    loading,
+    linked,
+    roomCode,
+    myRole,
+    view,
+    data,
+    creating,
+    createError,
+    createRoom,
+    joinRoom,
+    updateData,
+  };
 }

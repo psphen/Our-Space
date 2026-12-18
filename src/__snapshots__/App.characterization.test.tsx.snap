@@ -932,7 +932,7 @@ exports[`<App /> characterization: link screen > creates a room and shows the wa
       <div
         class="code-display"
       >
-        550000
+        AAAAAAAA
       </div>
       <p
         class="hint"
@@ -978,11 +978,13 @@ exports[`<App /> characterization: link screen > renders the same link screen DO
         — o —
       </div>
       <input
+        autocapitalize="characters"
         autocomplete="off"
+        autocorrect="off"
         class="input input-code"
-        inputmode="numeric"
-        maxlength="6"
-        placeholder="Ingresa el código de 6 dígitos"
+        inputmode="text"
+        placeholder="Ingresa el código"
+        spellcheck="false"
         value=""
       />
       <button

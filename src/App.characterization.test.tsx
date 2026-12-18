@@ -14,7 +14,7 @@ import type { Role, RoomData, RoomRow } from './types';
 
 vi.mock('./storage', () => ({
   getRoom: vi.fn(async () => null),
-  createRoomInDb: vi.fn(async () => undefined),
+  createRoomInDb: vi.fn(async () => ({ ok: true })),
   updateRoomInDb: vi.fn(async () => undefined),
   uploadPhoto: vi.fn(async () => null),
   deletePhotoFromStorage: vi.fn(async () => undefined),
@@ -106,7 +106,7 @@ describe('<App /> characterization: link screen', () => {
       'Generar mi código',
       'Vincular pareja',
     ]);
-    expect(screen.getByPlaceholderText('Ingresa el código de 6 dígitos')).toHaveValue('');
+    expect(screen.getByPlaceholderText('Ingresa el código')).toHaveValue('');
     expect(mockedGetRoom).not.toHaveBeenCalled();
   });
 
@@ -118,30 +118,40 @@ describe('<App /> characterization: link screen', () => {
     expect(mockedGetRoom).toHaveBeenCalledWith('999999');
   });
 
-  it('keeps only digits, max 6, and enables the join button at 6 digits', async () => {
+  // T-06: the input now accepts the 8-character alphanumeric format
+  // (uppercased, max 8) and still accepts legacy 6-digit codes.
+  it('uppercases, keeps max 8 characters and enables join for valid codes', async () => {
     render(<App />);
-    const input = await screen.findByPlaceholderText('Ingresa el código de 6 dígitos');
+    const input = await screen.findByPlaceholderText('Ingresa el código');
     const join = screen.getByRole('button', { name: 'Vincular pareja' });
     expect(join).toBeDisabled();
     expect(join).toHaveClass('btn', 'btn-disabled');
 
     fireEvent.change(input, { target: { value: '12a3' } });
-    expect(input).toHaveValue('123');
+    expect(input).toHaveValue('12A3');
     expect(join).toBeDisabled();
 
-    fireEvent.change(input, { target: { value: '1234567' } });
+    fireEvent.change(input, { target: { value: '123456' } });
     expect(input).toHaveValue('123456');
     expect(join).toBeEnabled();
     expect(join).toHaveClass('btn', 'btn-blue');
+
+    fireEvent.change(input, { target: { value: 'abcd2345xyz' } });
+    expect(input).toHaveValue('ABCD2345');
+    expect(join).toBeEnabled();
   });
 
   it('creates a room and shows the waiting screen with the generated code', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    // Every random byte is 0, which maps to the first alphabet letter.
+    vi.spyOn(crypto, 'getRandomValues').mockImplementation((arr) => {
+      (arr as Uint8Array).fill(0);
+      return arr;
+    });
     const { container } = render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Generar mi código' }));
 
-    expect(await screen.findByText('550000')).toBeInTheDocument();
-    expect(mockedCreateRoom).toHaveBeenCalledWith('550000', {
+    expect(await screen.findByText('AAAAAAAA')).toBeInTheDocument();
+    expect(mockedCreateRoom).toHaveBeenCalledWith('AAAAAAAA', {
       metDate: '',
       anniversaryDate: '',
       songsForHer: [],
@@ -149,15 +159,29 @@ describe('<App /> characterization: link screen', () => {
       dates: [],
       photos: [],
     });
-    expect(localStorage.getItem('roomCode')).toBe('550000');
+    expect(localStorage.getItem('roomCode')).toBe('AAAAAAAA');
     expect(localStorage.getItem('role')).toBe('a');
     expect(container).toMatchSnapshot();
+  });
+
+  it('shows an error and stays on the link screen when creating the room fails', async () => {
+    mockedCreateRoom.mockResolvedValueOnce({ ok: false, duplicate: false });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Generar mi código' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos crear la sala. Revisa tu conexión e inténtalo de nuevo.',
+    );
+    expect(mockedCreateRoom).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Generar mi código' })).toBeEnabled();
+    expect(screen.queryByText('Esperando a que se conecte...')).not.toBeInTheDocument();
+    expect(localStorage.getItem('roomCode')).toBeNull();
   });
 
   it('alerts and stays on the link screen when the code is not found', async () => {
     const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
     render(<App />);
-    fireEvent.change(await screen.findByPlaceholderText('Ingresa el código de 6 dígitos'), {
+    fireEvent.change(await screen.findByPlaceholderText('Ingresa el código'), {
       target: { value: '654321' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Vincular pareja' }));
@@ -168,12 +192,12 @@ describe('<App /> characterization: link screen', () => {
     expect(mockedGetRoom).toHaveBeenCalledWith('654321');
     expect(mockedUpdateRoom).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Generar mi código' })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Ingresa el código de 6 dígitos')).toHaveValue('654321');
+    expect(screen.getByPlaceholderText('Ingresa el código')).toHaveValue('654321');
   });
 
   it('joins an existing room as role b and shows home', async () => {
     render(<App />);
-    fireEvent.change(await screen.findByPlaceholderText('Ingresa el código de 6 dígitos'), {
+    fireEvent.change(await screen.findByPlaceholderText('Ingresa el código'), {
       target: { value: '654321' },
     });
     mockedGetRoom.mockResolvedValue(row(SAMPLE, false, '654321'));

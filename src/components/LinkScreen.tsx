@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { isValidJoinCode, normalizeCodeInput } from '../lib/code';
 
 interface LinkScreenProps {
   onCreate: () => void;
   onJoin: (code: string) => void;
+  creating?: boolean;
+  createError?: string | null;
 }
 
-export function LinkScreen({ onCreate, onJoin }: LinkScreenProps) {
+export function LinkScreen({ onCreate, onJoin, creating = false, createError }: LinkScreenProps) {
   const [inputCode, setInputCode] = useState('');
+  const canJoin = isValidJoinCode(inputCode);
 
   return (
     <div className="screen-center">
@@ -14,25 +18,34 @@ export function LinkScreen({ onCreate, onJoin }: LinkScreenProps) {
         <h1 className="title">Nuestro Espacio 💕</h1>
         <p className="subtitle">Vincula a tu pareja para empezar</p>
 
-        <button onClick={onCreate} className="btn btn-pink">
+        <button onClick={onCreate} disabled={creating} className="btn btn-pink">
           Generar mi código
         </button>
+        {createError && (
+          <p className="photo-error" role="alert">
+            {createError}
+          </p>
+        )}
 
         <div className="divider">— o —</div>
 
         <input
           value={inputCode}
-          onChange={(e) => setInputCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-          placeholder="Ingresa el código de 6 dígitos"
+          // No native maxLength: it would cut pasted text (e.g. "abcd 2345") before
+          // spaces are stripped. normalizeCodeInput already caps the value at 8.
+          onChange={(e) => setInputCode(normalizeCodeInput(e.target.value))}
+          placeholder="Ingresa el código"
           className="input input-code"
-          maxLength={6}
-          inputMode="numeric"
+          inputMode="text"
+          autoCapitalize="characters"
           autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
         />
         <button
           onClick={() => onJoin(inputCode)}
-          disabled={inputCode.length !== 6}
-          className={inputCode.length === 6 ? 'btn btn-blue' : 'btn btn-disabled'}
+          disabled={!canJoin}
+          className={canJoin ? 'btn btn-blue' : 'btn btn-disabled'}
         >
           Vincular pareja
         </button>
