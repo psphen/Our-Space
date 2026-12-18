@@ -1,0 +1,55 @@
+name: CI
+
+# Runs lint, tests and a production build on every pull request (and on pushes
+# to main) so a broken change is caught here, before Vercel deploys it.
+# This job needs no secrets and never talks to Supabase.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token: the job only checks out code, it never writes to the repo.
+permissions:
+  contents: read
+
+# A new push to the same branch or PR cancels the run that is now outdated.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Vite inlines VITE_* variables into the bundle at build time. These
+      # placeholders let the build succeed without secrets and guarantee the
+      # CI bundle can never point at a real Supabase project.
+      VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_ci_placeholder
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Node 24 is a supported LTS line, it is supported by every engine range
+      # in the toolchain (vite 8, vitest 5, jsdom 29, oxlint) and it matches
+      # @types/node ^24. cache: npm reuses the npm cache keyed on package-lock.json.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build

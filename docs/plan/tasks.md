@@ -56,18 +56,18 @@
 - **Notas:** QA: PASS en la ronda 1 (18/12). Resultado: 21 tests en verde y 1 `todo` (zona horaria, pendiente para T-13). Se agregó `src/test/setup.ts` (configuración de Vitest, solo para tests). Se usa jsdom 29 porque las versiones 30 y 31 necesitan Node ≥ 22.22. `npm audit` marca 7 vulnerabilidades, todas en dependencias de desarrollo (en producción hay 0); se tratan en T-10.
 
 ### T-03 — CI: build, lint y tests en cada PR
-- **Estado:** pendiente
+- **Estado:** lista
 - **Fase:** 0
 - **Depende de:** T-02
 - **Objetivo:** Que GitHub frene un PR que rompe algo antes de que llegue a Vercel.
 - **Alcance:** `.github/workflows/ci.yml`
 - **Fuera de alcance:** el workflow de keep-alive.
 - **Criterios de aceptación:**
-  - [ ] CA1 El workflow corre en `pull_request` y en `push` a `main`, con `permissions: contents: read`.
-  - [ ] CA2 Ejecuta `npm ci`, `npm run lint`, `npm test` y `npm run build` con Node LTS y caché de npm.
-  - [ ] CA3 No necesita secrets (el build funciona con variables vacías o falsas) y no se conecta a Supabase.
+  - [x] CA1 El workflow corre en `pull_request` y en `push` a `main`, con `permissions: contents: read`.
+  - [x] CA2 Ejecuta `npm ci`, `npm run lint`, `npm test` y `npm run build` con Node LTS y caché de npm.
+  - [x] CA3 No necesita secrets (el build funciona con variables vacías o falsas) y no se conecta a Supabase.
 - **Verificación QA:** validar la sintaxis del YAML; correr los mismos comandos en local con las variables vacías.
-- **Notas:** depende de que T-15 no rompa el build sin env; si T-15 aún no está, usar valores falsos en el workflow.
+- **Notas:** depende de que T-15 no rompa el build sin env; si T-15 aún no está, usar valores falsos en el workflow. QA: PASS en la ronda 1 (18/12). Usa Node 24 LTS, `actions/checkout@v7` y `setup-node@v7`, y los valores falsos `ci-placeholder`. El build también funciona con las variables vacías. La prueba definitiva es la primera corrida en GitHub.
 
 ### T-04 — Dividir App.tsx en componentes y hooks (sin cambiar comportamiento)
 - **Estado:** pendiente
