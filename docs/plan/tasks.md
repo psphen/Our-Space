@@ -41,19 +41,19 @@
 - **Notas:** Requiere que el usuario cree el 2.º proyecto gratis en Supabase. Usa el lugar libre que queda. QA: PASS en la ronda 1 (18/12). El contenido de CA2 y CA5 lo confirmó el usuario. Las políticas de `schema.sql` reproducen a propósito el acceso abierto actual; se reemplazan en T-07.
 
 ### T-02 — Vitest + Testing Library y tests de lo existente
-- **Estado:** pendiente
+- **Estado:** lista
 - **Fase:** 0
 - **Depende de:** —
 - **Objetivo:** Tener un test runner para trabajar con TDD estricto de aquí en adelante.
 - **Alcance:** `package.json`, `vite.config.ts` o `vitest.config.ts`, `src/lib/dates.ts` (extraer `daysSince`, `timeUntil`), `src/lib/room.ts` (extraer `normalizeData`), `src/**/*.test.ts(x)`, `src/App.tsx` (solo para importar los helpers extraídos)
 - **Fuera de alcance:** cambiar comportamiento (el bug de zona horaria se corrige en T-13, no aquí).
 - **Criterios de aceptación:**
-  - [ ] CA1 `npm test` corre Vitest en modo no-watch y sale con código 0.
-  - [ ] CA2 Hay tests de `daysSince`, `timeUntil` y `normalizeData` que documentan el comportamiento ACTUAL, incluido un test `it.todo` o `it.fails` del bug de zona horaria.
-  - [ ] CA3 Hay un test de humo que renderiza `<App/>` con Supabase mockeado y muestra "Generar mi código".
-  - [ ] CA4 `npm run build` y `npm run lint` siguen en verde y la app se ve igual.
+  - [x] CA1 `npm test` corre Vitest en modo no-watch y sale con código 0.
+  - [x] CA2 Hay tests de `daysSince`, `timeUntil` y `normalizeData` que documentan el comportamiento ACTUAL, incluido un test `it.todo` o `it.fails` del bug de zona horaria.
+  - [x] CA3 Hay un test de humo que renderiza `<App/>` con Supabase mockeado y muestra "Generar mi código".
+  - [x] CA4 `npm run build` y `npm run lint` siguen en verde y la app se ve igual.
 - **Verificación QA:** `npm test`, `npm run build`, `npm run lint`; comparar visualmente la pantalla inicial antes y después.
-- **Notas:** —
+- **Notas:** QA: PASS en la ronda 1 (18/12). Resultado: 21 tests en verde y 1 `todo` (zona horaria, pendiente para T-13). Se agregó `src/test/setup.ts` (configuración de Vitest, solo para tests). Se usa jsdom 29 porque las versiones 30 y 31 necesitan Node ≥ 22.22. `npm audit` marca 7 vulnerabilidades, todas en dependencias de desarrollo (en producción hay 0); se tratan en T-10.
 
 ### T-03 — CI: build, lint y tests en cada PR
 - **Estado:** pendiente

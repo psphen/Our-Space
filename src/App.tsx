@@ -9,52 +9,12 @@ import {
   getPhotoPublicUrl,
 } from './storage';
 import type { RoomData, Role, View, Song, DateItem, Photo } from './types';
+import { daysSince, timeUntil } from './lib/dates';
+import { EMPTY_DATA, normalizeData } from './lib/room';
 import './App.css';
-
-const EMPTY_DATA: RoomData = {
-  metDate: '',
-  anniversaryDate: '',
-  songsForHer: [],
-  songsForHim: [],
-  dates: [],
-  photos: [],
-};
-
-function normalizeData(raw: RoomData): RoomData {
-  return {
-    ...EMPTY_DATA,
-    ...raw,
-    songsForHer: raw.songsForHer ?? [],
-    songsForHim: raw.songsForHim ?? [],
-    dates: raw.dates ?? [],
-    photos: raw.photos ?? [],
-  };
-}
 
 function genCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
-}
-
-function daysSince(dateStr: string): number | null {
-  if (!dateStr) return null;
-  const start = new Date(dateStr);
-  const now = new Date();
-  const diff = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-  return diff >= 0 ? diff : 0;
-}
-
-function timeUntil(dateTimeStr: string): string {
-  if (!dateTimeStr) return '';
-  const target = new Date(dateTimeStr);
-  const now = new Date();
-  const diffMs = target.getTime() - now.getTime();
-  if (diffMs <= 0) return '¡Ya llegó! 🎉';
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-  const mins = Math.floor((diffMs / (1000 * 60)) % 60);
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${mins}m`;
-  return `${mins}m`;
 }
 
 export default function App() {
