@@ -1,0 +1,1044 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`<App /> characterization: gallery and lightbox > deletes my own photo from the lightbox 1`] = `
+<div
+  aria-modal="true"
+  class="lightbox"
+  role="dialog"
+>
+  <button
+    aria-label="Cerrar"
+    class="lightbox-close"
+    type="button"
+  >
+    ✕
+  </button>
+  <img
+    alt="Recuerdo de la pareja"
+    class="lightbox-img"
+    src="https://cdn.test/room/old.jpg"
+  />
+  <div
+    class="lightbox-footer"
+  >
+    <p
+      class="lightbox-caption"
+    >
+      Subida por vos 💗
+    </p>
+    <button
+      class="lightbox-delete"
+      type="button"
+    >
+      Eliminar
+    </button>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: gallery and lightbox > opens the partner's photo without a delete button and closes with Escape 1`] = `
+<div
+  aria-modal="true"
+  class="lightbox"
+  role="dialog"
+>
+  <button
+    aria-label="Cerrar"
+    class="lightbox-close"
+    type="button"
+  >
+    ✕
+  </button>
+  <img
+    alt="Recuerdo de la pareja"
+    class="lightbox-img"
+    src="https://cdn.test/room/new.jpg"
+  />
+  <div
+    class="lightbox-footer"
+  >
+    <p
+      class="lightbox-caption"
+    >
+      Subida por tu pareja 💗
+    </p>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: home screen > renders empty states when the room has no content 1`] = `
+<div>
+  <div
+    class="app-bg"
+  >
+    <div
+      class="container"
+    >
+      <h1
+        class="title"
+      >
+        Nuestro Espacio 💕
+      </h1>
+      <div
+        class="counters-row"
+      >
+        <div
+          class="counter-card"
+        >
+          <p
+            class="counter-label blue"
+          >
+            Nos conocimos
+          </p>
+          <p
+            class="empty-hint"
+          >
+            Sin fecha aún
+          </p>
+        </div>
+        <div
+          class="counter-card"
+        >
+          <p
+            class="counter-label pink"
+          >
+            Somos novios
+          </p>
+          <p
+            class="empty-hint"
+          >
+            Sin fecha aún
+          </p>
+        </div>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-label"
+        >
+          Configurar fechas
+        </p>
+        <label
+          class="field-label blue"
+        >
+          Fecha en que se conocieron
+        </label>
+        <input
+          class="input"
+          type="date"
+          value=""
+        />
+        <label
+          class="field-label pink"
+        >
+          Fecha en que fueron novios
+        </label>
+        <input
+          class="input"
+          type="date"
+          value=""
+        />
+        <button
+          class="btn btn-light-pink"
+        >
+          Guardar fechas
+        </button>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-title pink"
+        >
+          🎵 Me recuerda a ti
+        </p>
+        <p
+          class="field-label"
+        >
+          Tus canciones para tu pareja
+        </p>
+        <div
+          class="song-input-row"
+        >
+          <input
+            class="input flex-1"
+            placeholder="Nombre de la canción"
+            value=""
+          />
+          <button
+            aria-label="Agregar canción"
+            class="btn-add"
+          >
+            +
+          </button>
+        </div>
+        <p
+          class="empty-hint"
+        >
+          Aún no has agregado canciones
+        </p>
+        <p
+          class="field-label divider-top"
+        >
+          Sus canciones para ti
+        </p>
+        <p
+          class="empty-hint"
+        >
+          Tu pareja aún no ha agregado canciones
+        </p>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-title blue"
+        >
+          📅 Próximas citas
+        </p>
+        <input
+          class="input"
+          placeholder="Lugar de la cita"
+          value=""
+        />
+        <input
+          class="input"
+          type="datetime-local"
+          value=""
+        />
+        <button
+          class="btn btn-light-pink"
+        >
+          Agregar cita
+        </button>
+        <p
+          class="empty-hint"
+        >
+          No hay citas programadas aún
+        </p>
+      </div>
+      <div
+        class="section-card"
+      >
+        <div
+          class="photos-header"
+        >
+          <p
+            class="section-title pink"
+          >
+            📸 Nuestros recuerdos
+          </p>
+        </div>
+        <p
+          class="field-label"
+        >
+          Subí fotos de ustedes para que las vean los dos
+        </p>
+        <div
+          class="photo-grid"
+        >
+          <button
+            aria-label="Subir fotos"
+            class="photo-tile photo-add-tile"
+            type="button"
+          >
+            <span
+              class="photo-add-icon"
+            >
+              +
+            </span>
+            <span
+              class="photo-add-label"
+            >
+              Subir foto
+            </span>
+          </button>
+        </div>
+        <input
+          accept="image/*"
+          hidden=""
+          multiple=""
+          type="file"
+        />
+        <p
+          class="empty-hint"
+        >
+          Todavía no hay fotos. Subí la primera 💗
+        </p>
+      </div>
+      <p
+        class="room-code-footer"
+      >
+        Código de vinculación: 
+        123456
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: home screen > renders the full home DOM for role a 1`] = `
+<div>
+  <div
+    class="app-bg"
+  >
+    <div
+      class="container"
+    >
+      <h1
+        class="title"
+      >
+        Nuestro Espacio 💕
+      </h1>
+      <div
+        class="counters-row"
+      >
+        <div
+          class="counter-card"
+        >
+          <p
+            class="counter-label blue"
+          >
+            Nos conocimos
+          </p>
+          <p
+            class="counter-value"
+          >
+            300
+             
+            <span
+              class="counter-unit"
+            >
+              días
+            </span>
+          </p>
+        </div>
+        <div
+          class="counter-card"
+        >
+          <p
+            class="counter-label pink"
+          >
+            Somos novios
+          </p>
+          <p
+            class="counter-value"
+          >
+            150
+             
+            <span
+              class="counter-unit"
+            >
+              días
+            </span>
+          </p>
+        </div>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-label"
+        >
+          Configurar fechas
+        </p>
+        <label
+          class="field-label blue"
+        >
+          Fecha en que se conocieron
+        </label>
+        <input
+          class="input"
+          type="date"
+          value="2024-01-01"
+        />
+        <label
+          class="field-label pink"
+        >
+          Fecha en que fueron novios
+        </label>
+        <input
+          class="input"
+          type="date"
+          value="2024-06-01"
+        />
+        <button
+          class="btn btn-light-pink"
+        >
+          Guardar fechas
+        </button>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-title pink"
+        >
+          🎵 Me recuerda a ti
+        </p>
+        <p
+          class="field-label"
+        >
+          Tus canciones para tu pareja
+        </p>
+        <div
+          class="song-input-row"
+        >
+          <input
+            class="input flex-1"
+            placeholder="Nombre de la canción"
+            value=""
+          />
+          <button
+            aria-label="Agregar canción"
+            class="btn-add"
+          >
+            +
+          </button>
+        </div>
+        <ul
+          class="song-list"
+        >
+          <li
+            class="song-item mine"
+          >
+            <span>
+              Song for her
+            </span>
+            <button
+              aria-label="Quitar canción"
+              class="remove-x"
+            >
+              ✕
+            </button>
+          </li>
+        </ul>
+        <p
+          class="field-label divider-top"
+        >
+          Sus canciones para ti
+        </p>
+        <ul
+          class="song-list"
+        >
+          <li
+            class="song-item theirs"
+          >
+            Song for him
+          </li>
+        </ul>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-title blue"
+        >
+          📅 Próximas citas
+        </p>
+        <input
+          class="input"
+          placeholder="Lugar de la cita"
+          value=""
+        />
+        <input
+          class="input"
+          type="datetime-local"
+          value=""
+        />
+        <button
+          class="btn btn-light-pink"
+        >
+          Agregar cita
+        </button>
+        <div
+          class="date-item"
+        >
+          <div>
+            <p
+              class="date-place"
+            >
+              Sooner place
+            </p>
+            <p
+              class="date-time"
+            >
+              local(2027-1-1 19:30)
+            </p>
+          </div>
+          <div
+            class="text-right"
+          >
+            <p
+              class="date-countdown"
+            >
+              until(2027-01-01T19:30)
+            </p>
+            <button
+              class="remove-link"
+            >
+              quitar
+            </button>
+          </div>
+        </div>
+        <div
+          class="date-item"
+        >
+          <div>
+            <p
+              class="date-place"
+            >
+              Later place
+            </p>
+            <p
+              class="date-time"
+            >
+              local(2027-3-1 20:0)
+            </p>
+          </div>
+          <div
+            class="text-right"
+          >
+            <p
+              class="date-countdown"
+            >
+              until(2027-03-01T20:00)
+            </p>
+            <button
+              class="remove-link"
+            >
+              quitar
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="section-card"
+      >
+        <div
+          class="photos-header"
+        >
+          <p
+            class="section-title pink"
+          >
+            📸 Nuestros recuerdos
+          </p>
+          <span
+            class="photo-count"
+          >
+            2
+          </span>
+        </div>
+        <p
+          class="field-label"
+        >
+          Subí fotos de ustedes para que las vean los dos
+        </p>
+        <div
+          class="photo-grid"
+        >
+          <button
+            aria-label="Subir fotos"
+            class="photo-tile photo-add-tile"
+            type="button"
+          >
+            <span
+              class="photo-add-icon"
+            >
+              +
+            </span>
+            <span
+              class="photo-add-label"
+            >
+              Subir foto
+            </span>
+          </button>
+          <button
+            aria-label="Ver foto"
+            class="photo-tile"
+            type="button"
+          >
+            <img
+              alt="Recuerdo de la pareja"
+              class="photo-img"
+              loading="lazy"
+              src="https://cdn.test/room/new.jpg"
+            />
+          </button>
+          <button
+            aria-label="Ver foto"
+            class="photo-tile"
+            type="button"
+          >
+            <img
+              alt="Recuerdo de la pareja"
+              class="photo-img"
+              loading="lazy"
+              src="https://cdn.test/room/old.jpg"
+            />
+          </button>
+        </div>
+        <input
+          accept="image/*"
+          hidden=""
+          multiple=""
+          type="file"
+        />
+      </div>
+      <p
+        class="room-code-footer"
+      >
+        Código de vinculación: 
+        123456
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: home screen > renders the full home DOM for role b 1`] = `
+<div>
+  <div
+    class="app-bg"
+  >
+    <div
+      class="container"
+    >
+      <h1
+        class="title"
+      >
+        Nuestro Espacio 💕
+      </h1>
+      <div
+        class="counters-row"
+      >
+        <div
+          class="counter-card"
+        >
+          <p
+            class="counter-label blue"
+          >
+            Nos conocimos
+          </p>
+          <p
+            class="counter-value"
+          >
+            300
+             
+            <span
+              class="counter-unit"
+            >
+              días
+            </span>
+          </p>
+        </div>
+        <div
+          class="counter-card"
+        >
+          <p
+            class="counter-label pink"
+          >
+            Somos novios
+          </p>
+          <p
+            class="counter-value"
+          >
+            150
+             
+            <span
+              class="counter-unit"
+            >
+              días
+            </span>
+          </p>
+        </div>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-label"
+        >
+          Configurar fechas
+        </p>
+        <label
+          class="field-label blue"
+        >
+          Fecha en que se conocieron
+        </label>
+        <input
+          class="input"
+          type="date"
+          value="2024-01-01"
+        />
+        <label
+          class="field-label pink"
+        >
+          Fecha en que fueron novios
+        </label>
+        <input
+          class="input"
+          type="date"
+          value="2024-06-01"
+        />
+        <button
+          class="btn btn-light-pink"
+        >
+          Guardar fechas
+        </button>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-title pink"
+        >
+          🎵 Me recuerda a ti
+        </p>
+        <p
+          class="field-label"
+        >
+          Tus canciones para tu pareja
+        </p>
+        <div
+          class="song-input-row"
+        >
+          <input
+            class="input flex-1"
+            placeholder="Nombre de la canción"
+            value=""
+          />
+          <button
+            aria-label="Agregar canción"
+            class="btn-add"
+          >
+            +
+          </button>
+        </div>
+        <ul
+          class="song-list"
+        >
+          <li
+            class="song-item mine"
+          >
+            <span>
+              Song for him
+            </span>
+            <button
+              aria-label="Quitar canción"
+              class="remove-x"
+            >
+              ✕
+            </button>
+          </li>
+        </ul>
+        <p
+          class="field-label divider-top"
+        >
+          Sus canciones para ti
+        </p>
+        <ul
+          class="song-list"
+        >
+          <li
+            class="song-item theirs"
+          >
+            Song for her
+          </li>
+        </ul>
+      </div>
+      <div
+        class="section-card"
+      >
+        <p
+          class="section-title blue"
+        >
+          📅 Próximas citas
+        </p>
+        <input
+          class="input"
+          placeholder="Lugar de la cita"
+          value=""
+        />
+        <input
+          class="input"
+          type="datetime-local"
+          value=""
+        />
+        <button
+          class="btn btn-light-pink"
+        >
+          Agregar cita
+        </button>
+        <div
+          class="date-item"
+        >
+          <div>
+            <p
+              class="date-place"
+            >
+              Sooner place
+            </p>
+            <p
+              class="date-time"
+            >
+              local(2027-1-1 19:30)
+            </p>
+          </div>
+          <div
+            class="text-right"
+          >
+            <p
+              class="date-countdown"
+            >
+              until(2027-01-01T19:30)
+            </p>
+            <button
+              class="remove-link"
+            >
+              quitar
+            </button>
+          </div>
+        </div>
+        <div
+          class="date-item"
+        >
+          <div>
+            <p
+              class="date-place"
+            >
+              Later place
+            </p>
+            <p
+              class="date-time"
+            >
+              local(2027-3-1 20:0)
+            </p>
+          </div>
+          <div
+            class="text-right"
+          >
+            <p
+              class="date-countdown"
+            >
+              until(2027-03-01T20:00)
+            </p>
+            <button
+              class="remove-link"
+            >
+              quitar
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="section-card"
+      >
+        <div
+          class="photos-header"
+        >
+          <p
+            class="section-title pink"
+          >
+            📸 Nuestros recuerdos
+          </p>
+          <span
+            class="photo-count"
+          >
+            2
+          </span>
+        </div>
+        <p
+          class="field-label"
+        >
+          Subí fotos de ustedes para que las vean los dos
+        </p>
+        <div
+          class="photo-grid"
+        >
+          <button
+            aria-label="Subir fotos"
+            class="photo-tile photo-add-tile"
+            type="button"
+          >
+            <span
+              class="photo-add-icon"
+            >
+              +
+            </span>
+            <span
+              class="photo-add-label"
+            >
+              Subir foto
+            </span>
+          </button>
+          <button
+            aria-label="Ver foto"
+            class="photo-tile"
+            type="button"
+          >
+            <img
+              alt="Recuerdo de la pareja"
+              class="photo-img"
+              loading="lazy"
+              src="https://cdn.test/room/new.jpg"
+            />
+          </button>
+          <button
+            aria-label="Ver foto"
+            class="photo-tile"
+            type="button"
+          >
+            <img
+              alt="Recuerdo de la pareja"
+              class="photo-img"
+              loading="lazy"
+              src="https://cdn.test/room/old.jpg"
+            />
+          </button>
+        </div>
+        <input
+          accept="image/*"
+          hidden=""
+          multiple=""
+          type="file"
+        />
+      </div>
+      <p
+        class="room-code-footer"
+      >
+        Código de vinculación: 
+        123456
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: link screen > creates a room and shows the waiting screen with the generated code 1`] = `
+<div>
+  <div
+    class="screen-center"
+  >
+    <div
+      class="card text-center"
+    >
+      <h2
+        class="title-sm"
+      >
+        Tu código es:
+      </h2>
+      <div
+        class="code-display"
+      >
+        550000
+      </div>
+      <p
+        class="hint"
+      >
+        Compártelo con tu pareja para que lo ingrese y quedar vinculados 💌
+      </p>
+      <p
+        class="waiting-text"
+      >
+        Esperando a que se conecte...
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: link screen > renders the same link screen DOM when there is no saved session 1`] = `
+<div>
+  <div
+    class="screen-center"
+  >
+    <div
+      class="card"
+    >
+      <h1
+        class="title"
+      >
+        Nuestro Espacio 💕
+      </h1>
+      <p
+        class="subtitle"
+      >
+        Vincula a tu pareja para empezar
+      </p>
+      <button
+        class="btn btn-pink"
+      >
+        Generar mi código
+      </button>
+      <div
+        class="divider"
+      >
+        — o —
+      </div>
+      <input
+        autocomplete="off"
+        class="input input-code"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="Ingresa el código de 6 dígitos"
+        value=""
+      />
+      <button
+        class="btn btn-disabled"
+        disabled=""
+      >
+        Vincular pareja
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: loading > renders the loading screen while the saved room is being fetched 1`] = `
+<div>
+  <div
+    class="screen-center"
+  >
+    <p
+      class="loading-text"
+    >
+      Cargando... 💕
+    </p>
+  </div>
+</div>
+`;
+
+exports[`<App /> characterization: waiting screen > renders the waiting screen for a saved room that is not linked yet 1`] = `
+<div>
+  <div
+    class="screen-center"
+  >
+    <div
+      class="card text-center"
+    >
+      <h2
+        class="title-sm"
+      >
+        Tu código es:
+      </h2>
+      <div
+        class="code-display"
+      >
+        123456
+      </div>
+      <p
+        class="hint"
+      >
+        Compártelo con tu pareja para que lo ingrese y quedar vinculados 💌
+      </p>
+      <p
+        class="waiting-text"
+      >
+        Esperando a que se conecte...
+      </p>
+    </div>
+  </div>
+</div>
+`;

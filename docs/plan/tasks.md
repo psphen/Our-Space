@@ -70,19 +70,39 @@
 - **Notas:** depende de que T-15 no rompa el build sin env; si T-15 aún no está, usar valores falsos en el workflow. QA: PASS en la ronda 1 (18/12). Usa Node 24 LTS, `actions/checkout@v7` y `setup-node@v7`, y los valores falsos `ci-placeholder`. El build también funciona con las variables vacías. La prueba definitiva es la primera corrida en GitHub.
 
 ### T-04 — Dividir App.tsx en componentes y hooks (sin cambiar comportamiento)
-- **Estado:** pendiente
+- **Estado:** lista
 - **Fase:** 0
 - **Depende de:** T-02
 - **Objetivo:** Que cada pantalla y sección viva en su archivo, para que las tareas siguientes sean chicas y no choquen entre sí.
 - **Alcance:** `src/App.tsx`, `src/components/**`, `src/hooks/**`, `src/lib/**`, tests
 - **Fuera de alcance:** cualquier cambio visual o de lógica.
 - **Criterios de aceptación:**
-  - [ ] CA1 `App.tsx` queda en menos de 120 líneas y solo decide qué pantalla mostrar.
-  - [ ] CA2 Existen componentes separados para: Vincular, Esperando, Inicio/contadores, Canciones, Fechas, Galería, Lightbox.
-  - [ ] CA3 La lógica de sala y polling vive en un hook `useRoom` con su test.
-  - [ ] CA4 La pantalla inicial queda igual (misma estructura y textos) en 375px; tests, build y lint en verde.
+  - [x] CA1 `App.tsx` queda en menos de 120 líneas y solo decide qué pantalla mostrar.
+  - [x] CA2 Existen componentes separados para: Vincular, Esperando, Inicio/contadores, Canciones, Fechas, Galería, Lightbox.
+  - [x] CA3 La lógica de sala y polling vive en un hook `useRoom` con su test.
+  - [x] CA4 La pantalla inicial queda igual (misma estructura y textos) en 375px; tests, build y lint en verde.
 - **Verificación QA:** `npm test`, build y lint; recorrer el DOM de la pantalla inicial y comparar textos y botones contra `main`.
 - **Notas:** Refactor puro. Si aparece un bug, se anota aquí y NO se arregla en esta tarea.
+  - QA: PASS en la ronda 1 (18/12).
+    - `App.tsx` bajó de 548 a 18 líneas y hay 61 tests.
+    - Los snapshots de caracterización también pasan contra el código original (4c1aa7e).
+    - El DOM de la pantalla inicial es idéntico al de producción en 375 y 360px.
+    - Peso: 118,45 kB gzip.
+  - Bugs encontrados y NO arreglados (todos tienen tarea asignada):
+    1. `updateData` usa datos viejos y sobrescribe todo el JSON, así que se pierden cambios (T-12).
+    2. `joinRoom` ignora `linked` y guarda `room.data` sin normalizar (T-08).
+    3. El polling nunca se detiene (T-12).
+    4. Al crear la sala no se verifica si el código ya existe y se ignoran los errores (T-06).
+    5. Si la sala no existe, el `localStorage` no se limpia (T-15).
+    6. Las fechas se interpretan en UTC y `toLocaleString` no fija el idioma (T-13).
+    7. Los IDs con `Date.now()` pueden repetirse (T-14).
+    8. Se usa `alert()` (T-15).
+    9. El mensaje de error de subida se sobrescribe (T-14).
+    10. Si falla el borrado en Storage, la foto igual se quita de los datos (T-14).
+    11. El botón de cerrar del lightbox también dispara el cierre del fondo, así que se cierra dos veces; es inofensivo (T-19).
+    12. Los labels de las fechas no tienen `htmlFor` (T-16).
+    13. Hay textos con voseo (T-17).
+    14. `updateData` usa `roomCode!` (T-12).
 
 ## Fase 1 · Seguridad
 
