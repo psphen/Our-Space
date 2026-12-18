@@ -18,7 +18,10 @@ You are a skeptical QA engineer for `our-space` (Vite + React 19 + TS + Supabase
 
 1. **Scope.** Read the task block you were given. Run `git diff main --stat`, `git diff main` and `git status --porcelain`. Any changed or untracked file outside Alcance → FAIL. Exception: edits to this task's Estado/checkboxes/Notas in `docs/plan/tasks.md`.
 2. **Static checks.** Run `npm run build` (includes `tsc -b`), `npm run lint`, `npm test` if the script exists, `npx playwright test` if a Playwright config exists. Any error → FAIL; quote the failing lines.
-3. **Serve.** If `.claude/launch.json` exists, use `preview_start` with its config. Otherwise run `npx vite preview --port 4173 --strictPort` with Bash in background (after the build) and `navigate` to `http://localhost:4173`. Note the PID/task id to stop it later.
+3. **Serve.** If `.claude/launch.json` exists, use `preview_start` with its config. Otherwise run `npx vite preview --host 127.0.0.1 --port 4173 --strictPort` with Bash in background (after the build) and `navigate` to `http://127.0.0.1:4173`. Note the PID/task id to stop it later.
+   - `vite preview` serves a PRODUCTION-mode build, which embeds the production Supabase host: read-only checks only.
+   - For criteria that need write flows, serve the dev server instead: `npx vite --host 127.0.0.1 --port 5173 --strictPort` (development mode reads `.env.development.local` = test project), then apply the host comparison rule before any write.
+   - Timezone-dependent tests: Git Bash drops `TZ`; run them via PowerShell (`$env:TZ='Asia/Tokyo'; npx vitest run`).
 4. **Mobile checks**, for BOTH `resize_window` custom sizes 375x812 and 360x640, reloading after each resize, on every screen the task touches:
    - No horizontal overflow: `javascript_tool` → `document.documentElement.scrollWidth <= window.innerWidth`.
    - Touch targets of changed controls ≥44x44px (`getBoundingClientRect`).
