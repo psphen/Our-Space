@@ -25,20 +25,20 @@
 ## Fase 0 · Cimientos
 
 ### T-01 — Proyecto Supabase de pruebas y esquema en el repo
-- **Estado:** pendiente
+- **Estado:** lista
 - **Fase:** 0
 - **Depende de:** —
 - **Objetivo:** Poder probar flujos que escriben (crear sala, subir fotos) sin tocar la base real, y tener el esquema de la base versionado.
 - **Alcance:** `supabase/schema.sql`, `supabase/README.md`, `.env.example`, `.gitignore`
 - **Fuera de alcance:** código de `src/`; políticas RLS nuevas (eso es T-07).
 - **Criterios de aceptación:**
-  - [ ] CA1 `supabase/schema.sql` crea la tabla `rooms` (`code`, `data` jsonb, `linked`, `created_at`) y el bucket `photos`, y se puede correr en un proyecto vacío sin errores.
-  - [ ] CA2 `.env.example` lista `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` sin valores reales.
-  - [ ] CA3 `supabase/README.md` explica en español, paso a paso, cómo crear el proyecto de pruebas y apuntar `.env.development.local` a él.
-  - [ ] CA4 `.env.development.local` y `.env.test` están ignorados por git.
-  - [ ] CA5 (acción del usuario) El proyecto de pruebas existe y `npm run dev` usa un host `*.supabase.co` distinto al de producción.
+  - [x] CA1 `supabase/schema.sql` crea la tabla `rooms` (`code`, `data` jsonb, `linked`, `created_at`) y el bucket `photos`, y se puede correr en un proyecto vacío sin errores.
+  - [x] CA2 `.env.example` lista `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` sin valores reales.
+  - [x] CA3 `supabase/README.md` explica en español, paso a paso, cómo crear el proyecto de pruebas y apuntar `.env.development.local` a él.
+  - [x] CA4 `.env.development.local` y `.env.test` están ignorados por git.
+  - [x] CA5 (acción del usuario) El proyecto de pruebas existe y `npm run dev` usa un host `*.supabase.co` distinto al de producción.
 - **Verificación QA:** correr `git check-ignore` sobre los archivos env; revisar el SQL; comparar el host Supabase del bundle de dev con el de producción.
-- **Notas:** Requiere que el usuario cree el 2.º proyecto gratis en Supabase. Usa el lugar libre que queda.
+- **Notas:** Requiere que el usuario cree el 2.º proyecto gratis en Supabase. Usa el lugar libre que queda. QA: PASS en la ronda 1 (18/12). El contenido de CA2 y CA5 lo confirmó el usuario. Las políticas de `schema.sql` reproducen a propósito el acceso abierto actual; se reemplazan en T-07.
 
 ### T-02 — Vitest + Testing Library y tests de lo existente
 - **Estado:** pendiente
